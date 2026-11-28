@@ -9,5 +9,5 @@
         <li>Pedido consolidado da casa</li>
     </ul>
     {% url 'planos' as url_planos %}
-    <a href="#" class="btn {% if pacote.destaque %}btn-primary{% else %}btn-ghost{% endif %}">Organizar pedido</a>
+    <a href="{% url 'entrar' %}?next={{ url_planos|add:'?aba=republica'|urlencode }}" class="btn {% if pacote.destaque %}btn-primary{% else %}btn-ghost{% endif %}">Organizar pedido</a>
 </article>

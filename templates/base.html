@@ -46,7 +46,15 @@
 
             <div class="flex items-center gap-1.5">
                 <a href="{% url 'planos' %}" class="nav-link {% if rota == 'planos' %}active{% endif %}">Planos</a>
-                <a href="#" class="nav-link">Entrar</a>
+                {% if user.is_authenticated %}
+                <span class="hidden px-2 text-sm text-soft sm:inline">Olá, {{ user.first_name|default:user.username }}</span>
+                <form method="post" action="{% url 'sair' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="nav-link">Sair</button>
+                </form>
+                {% else %}
+                <a href="{% url 'entrar' %}" class="nav-link {% if rota == 'entrar' or rota == 'cadastrar' %}active{% endif %}">Entrar</a>
+                {% endif %}
             </div>
         </nav>
     </header>

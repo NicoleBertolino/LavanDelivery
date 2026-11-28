@@ -8,5 +8,5 @@
         <li>{{ plano.coletas_semana }} coleta{{ plano.coletas_semana|pluralize }} por semana</li>
         <li>Prazo de {{ plano.prazo }}</li>
     </ul>
-    <a href="#" class="btn {% if plano.destaque %}btn-primary{% else %}btn-ghost{% endif %}">Assinar {{ plano.nome }}</a>
+    <a href="{% url 'entrar' %}?next={% url 'planos' %}" class="btn {% if plano.destaque %}btn-primary{% else %}btn-ghost{% endif %}">Assinar {{ plano.nome }}</a>
 </article>
