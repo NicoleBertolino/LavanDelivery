@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block title %}Assinar plano {{ plano.nome }} · LavanDelivery{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-wrap px-5 pb-16 pt-11 md:px-7">
+    <div class="mb-8 max-w-[56ch]">
+        <p class="eyebrow">{% if atual %}TROCAR DE PLANO{% else %}CONFIRMAR ASSINATURA{% endif %}</p>
+        <h1 class="font-serif text-3xl font-semibold leading-tight">
+            {% if atual %}Trocar do {{ atual.plano.nome }} para o {{ plano.nome }}?{% else %}Assinar o plano {{ plano.nome }}?{% endif %}
+        </h1>
+    </div>
+
+    <div class="grid items-start gap-6 md:grid-cols-[1fr_1.1fr]">
+        {% include 'planos/_card_plano.html' with assinatura=None sem_botao=True %}
+
+        <div class="rounded-xl border border-line bg-paper p-7">
+            <h2 class="mb-3 text-lg font-semibold">Como funciona a assinatura</h2>
+            <ul class="space-y-2 text-sm text-soft">
+                <li>• Você tem <strong class="text-ink">{{ plano.kg_mes }} kg por mês</strong> para usar nos seus pedidos de coleta.</li>
+                <li>• Pedidos de assinantes não pagam taxa de coleta.</li>
+                <li>• O que passar da franquia é cobrado no valor avulso por quilo.</li>
+                <li>• Dá para trocar de plano ou cancelar quando quiser, sem multa.</li>
+            </ul>
+            {% if atual %}
+            <p class="mt-5 rounded-md bg-sabao px-4 py-3 text-sm">Sua assinatura atual (<strong>{{ atual.plano.nome }}</strong>, R$ {{ atual.plano.preco|floatformat:"-2" }}/mês) será encerrada e a nova começa hoje.</p>
+            {% endif %}
+
+            <form method="post" class="mt-6 flex flex-wrap gap-3">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary">{% if atual %}Confirmar troca{% else %}Confirmar assinatura{% endif %}</button>
+                <a href="{% url 'planos' %}" class="btn btn-ghost">Voltar aos planos</a>
+            </form>
+            <p class="mt-4 text-xs text-soft">Projeto acadêmico: nenhum pagamento é cobrado.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

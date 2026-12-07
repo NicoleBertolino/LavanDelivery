@@ -17,6 +17,19 @@
     </div>
 
     <div id="plan-individual" class="plan-sub {% if aba == 'individual' %}active{% endif %}" role="tabpanel">
+        {% if assinatura %}
+        <div class="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-paper px-6 py-5">
+            <div>
+                <p class="text-sm text-soft">Sua assinatura</p>
+                <p class="font-serif text-xl font-semibold">Plano {{ assinatura.plano.nome }} · R$ {{ assinatura.plano.preco|floatformat:"-2" }}/mês</p>
+                <p class="text-sm text-soft">Ativa desde {{ assinatura.criada_em|date:"d/m/Y" }}</p>
+            </div>
+            <form method="post" action="{% url 'cancelar_assinatura' %}" onsubmit="return confirm('Cancelar a assinatura do plano {{ assinatura.plano.nome|escapejs }}?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-ghost">Cancelar assinatura</button>
+            </form>
+        </div>
+        {% endif %}
         <div class="grid gap-5 md:grid-cols-3">
             {% for plano in planos %}
                 {% include 'planos/_card_plano.html' %}

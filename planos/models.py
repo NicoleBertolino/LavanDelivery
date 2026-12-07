@@ -1,4 +1,6 @@
+from django.conf import settings
 from django.db import models
+from django.utils import timezone
 
 
 class Plano(models.Model):
@@ -40,3 +42,44 @@ class PacoteRepublica(models.Model):
 
     def __str__(self):
         return f"Pacote para {self.pessoas} pessoas"
+
+
+class Assinatura(models.Model):
+    """Assinatura de um plano individual por um usuário."""
+
+    ATIVA = "ativa"
+    CANCELADA = "cancelada"
+    STATUS = [(ATIVA, "Ativa"), (CANCELADA, "Cancelada")]
+
+    usuario = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="assinaturas",
+    )
+    plano = models.ForeignKey(Plano, on_delete=models.PROTECT, related_name="assinaturas")
+    status = models.CharField(max_length=10, choices=STATUS, default=ATIVA)
+    criada_em = models.DateTimeField(auto_now_add=True)
+    cancelada_em = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-criada_em"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["usuario"],
+                condition=models.Q(status="ativa"),
+                name="uma_assinatura_ativa_por_usuario",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.usuario} · {self.plano} ({self.get_status_display()})"
+
+    @classmethod
+    def ativa_de(cls, usuario):
+        """Assinatura ativa do usuário, ou None (também para visitantes)."""
+        if not usuario.is_authenticated:
+            return None
+        return cls.objects.filter(usuario=usuario, status=cls.ATIVA).select_related("plano").first()
+
+    def cancelar(self):
+        self.status = self.CANCELADA
+        self.cancelada_em = timezone.now()
+        self.save(update_fields=["status", "cancelada_em"])

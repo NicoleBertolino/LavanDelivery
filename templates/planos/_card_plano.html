@@ -1,5 +1,5 @@
 <article class="plan-card {% if plano.destaque %}popular{% endif %}">
-    {% if plano.destaque %}<span class="badge">Mais escolhido</span>{% endif %}
+    {% if assinatura.plano_id == plano.pk %}<span class="badge">Seu plano</span>{% elif plano.destaque %}<span class="badge">Mais escolhido</span>{% endif %}
     <h2>{{ plano.nome }}</h2>
     <p class="kg">{{ plano.kg_mes }} kg por mês</p>
     <p class="price">R$ {{ plano.preco|floatformat:"-2" }}<small>/mês</small></p>
@@ -8,5 +8,10 @@
         <li>{{ plano.coletas_semana }} coleta{{ plano.coletas_semana|pluralize }} por semana</li>
         <li>Prazo de {{ plano.prazo }}</li>
     </ul>
-    <a href="{% url 'entrar' %}?next={% url 'planos' %}" class="btn {% if plano.destaque %}btn-primary{% else %}btn-ghost{% endif %}">Assinar {{ plano.nome }}</a>
+    {% if sem_botao %}
+    {% elif assinatura.plano_id == plano.pk %}
+    <span class="btn btn-ghost cursor-default opacity-70" aria-disabled="true">Plano atual</span>
+    {% else %}
+    <a href="{% url 'assinar' plano.pk %}" class="btn {% if plano.destaque %}btn-primary{% else %}btn-ghost{% endif %}">{% if assinatura %}Trocar para {{ plano.nome }}{% else %}Assinar {{ plano.nome }}{% endif %}</a>
+    {% endif %}
 </article>
