@@ -16,4 +16,5 @@ urlpatterns = [
     ),
     path("cadastrar/", views.cadastrar, name="cadastrar"),
     path("sair/", LogoutView.as_view(), name="sair"),
+    path("conta/dados/", views.meus_dados, name="meus_dados"),
 ]
