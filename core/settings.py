@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     'home',
     'planos',
     'contas',
+    'pedidos',
 ]
 
 MIDDLEWARE = [
