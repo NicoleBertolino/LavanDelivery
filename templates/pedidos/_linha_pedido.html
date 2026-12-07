@@ -1,0 +1,7 @@
+<a href="{% url 'pedido_detalhe' pedido.pk %}" class="flex items-center justify-between gap-3 rounded-lg border border-line bg-paper px-5 py-4 transition hover:border-azul-claro">
+    <div class="min-w-0">
+        <p class="font-semibold">Pedido #{{ pedido.pk }} · {{ pedido.get_servico_display }}</p>
+        <p class="text-sm text-soft">Coleta em {{ pedido.data_coleta|date:"d/m/Y" }} · {{ pedido.get_periodo_display }} · {{ pedido.peso_estimado|floatformat:"-1" }} kg</p>
+    </div>
+    <span class="status status-{{ pedido.status }}">{{ pedido.get_status_display }}</span>
+</a>

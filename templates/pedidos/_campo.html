@@ -1,0 +1,6 @@
+<div class="mb-4">
+    <label for="{{ campo.id_for_label }}" class="mb-1.5 block text-sm font-medium">{{ campo.label }}{% if not campo.field.required %} <span class="font-normal text-soft">(opcional)</span>{% endif %}</label>
+    {{ campo }}
+    {% if campo.help_text %}<p class="mt-1 text-xs text-soft">{{ campo.help_text }}</p>{% endif %}
+    {% for erro in campo.errors %}<p class="mt-1 text-xs font-medium text-alerta">{{ erro }}</p>{% endfor %}
+</div>

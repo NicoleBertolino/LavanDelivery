@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% load static l10n %}
+
+{% block title %}Pedir coleta · LavanDelivery{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-wrap px-5 pb-16 pt-11 md:px-7">
+    <div class="mb-8 max-w-[56ch]">
+        <p class="eyebrow">NOVO PEDIDO</p>
+        <h1 class="font-serif text-3xl font-semibold leading-tight">Pedir coleta</h1>
+        <p class="mt-2 text-soft">Diga onde e quando buscar. O motoboy leva a sacola lacrada até quem vai lavar.</p>
+    </div>
+
+    <form method="post" novalidate id="form-pedido" class="grid items-start gap-8 md:grid-cols-[1.4fr_1fr]"
+          data-preco-lavanderia="{{ preco_kg.lavanderia|unlocalize }}"
+          data-preco-lavadeira="{{ preco_kg.lavadeira|unlocalize }}"
+          data-taxa="{{ taxa|unlocalize }}"
+          data-kg-restantes="{% if kg_restantes is not None %}{{ kg_restantes|unlocalize }}{% endif %}">
+        {% csrf_token %}
+
+        <div class="rounded-xl border border-line bg-paper p-7">
+            {% if form.non_field_errors %}<div class="alert-erro" role="alert">{{ form.non_field_errors.0 }}</div>{% endif %}
+
+            <fieldset class="mb-5">
+                <legend class="mb-2 text-sm font-medium">{{ form.servico.label }}</legend>
+                <div class="opcoes sm:grid-cols-2">
+                    {% for opcao in form.servico %}
+                    <label for="{{ opcao.id_for_label }}">
+                        {{ opcao.tag }}
+                        <span>
+                            <strong class="block">{{ opcao.choice_label }}</strong>
+                            <small class="text-soft">
+                                {% if opcao.data.value == 'lavanderia' %}Máquina industrial, prazo curto · R$ {{ preco_kg.lavanderia|floatformat:2 }}/kg{% else %}Lavagem em casa, toque pessoal · R$ {{ preco_kg.lavadeira|floatformat:2 }}/kg{% endif %}
+                            </small>
+                        </span>
+                    </label>
+                    {% endfor %}
+                </div>
+                {% for erro in form.servico.errors %}<p class="mt-1 text-xs font-medium text-alerta">{{ erro }}</p>{% endfor %}
+            </fieldset>
+
+            <div class="grid gap-x-4 sm:grid-cols-3">
+                {% include 'pedidos/_campo.html' with campo=form.peso_estimado %}
+                {% include 'pedidos/_campo.html' with campo=form.data_coleta %}
+                {% include 'pedidos/_campo.html' with campo=form.periodo %}
+            </div>
+
+            <h2 class="mb-3 mt-2 text-sm font-semibold uppercase tracking-wide text-soft">Onde buscar</h2>
+            {% include 'pedidos/_campo.html' with campo=form.endereco %}
+            <div class="grid gap-x-4 sm:grid-cols-2">
+                {% include 'pedidos/_campo.html' with campo=form.complemento %}
+                {% include 'pedidos/_campo.html' with campo=form.bairro %}
+            </div>
+            <label class="mb-5 flex items-center gap-2 text-sm">{{ form.salvar_endereco }} {{ form.salvar_endereco.label }}</label>
+
+            {% include 'pedidos/_campo.html' with campo=form.observacoes %}
+        </div>
+
+        <aside class="painel-card md:sticky md:top-24">
+            <h2>Resumo</h2>
+            {% if kg_restantes is not None %}
+            <p class="text-sm text-soft">Seu plano ainda tem <strong class="text-ink">{{ kg_restantes|floatformat:"-1" }} kg</strong> este mês. Assinantes não pagam taxa de coleta.</p>
+            {% else %}
+            <p class="text-sm text-soft">Pedido avulso: R$ {{ taxa|floatformat:2 }} de coleta e entrega + o valor por kg. <a href="{% url 'planos' %}" class="link">Assinantes não pagam a taxa.</a></p>
+            {% endif %}
+
+            <dl id="estimativa" class="mt-5 space-y-2 border-t border-line pt-4 text-sm" hidden>
+                <div class="flex justify-between" data-linha="plano"><dt class="text-soft">Kg do plano</dt><dd data-valor="kg_do_plano"></dd></div>
+                <div class="flex justify-between"><dt class="text-soft">Kg cobrados</dt><dd data-valor="valor_kg"></dd></div>
+                <div class="flex justify-between"><dt class="text-soft">Coleta e entrega</dt><dd data-valor="taxa"></dd></div>
+                <div class="flex justify-between border-t border-line pt-2 text-base font-semibold"><dt>Total estimado</dt><dd data-valor="total"></dd></div>
+            </dl>
+            <p class="mt-4 text-xs text-soft">O valor final é confirmado na pesagem, na coleta.</p>
+
+            <button type="submit" class="btn btn-primary mt-5 w-full">Agendar coleta</button>
+        </aside>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/pedido.js' %}"></script>
+{% endblock %}

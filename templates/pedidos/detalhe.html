@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}Pedido #{{ pedido.pk }} · LavanDelivery{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-wrap px-5 pb-16 pt-11 md:px-7">
+    <a href="{% url 'pedidos' %}" class="text-sm text-soft hover:text-ink">‹ Meus pedidos</a>
+    <div class="mb-8 mt-3 flex flex-wrap items-center gap-3">
+        <h1 class="font-serif text-3xl font-semibold leading-tight">Pedido #{{ pedido.pk }}</h1>
+        <span class="status status-{{ pedido.status }}">{{ pedido.get_status_display }}</span>
+    </div>
+
+    <div class="grid items-start gap-6 md:grid-cols-[1fr_1.3fr]">
+        <section class="painel-card">
+            <h2>Acompanhe</h2>
+            {% if pedido.etapas %}
+            <ol class="etapas mt-4">
+                {% for etapa in pedido.etapas %}
+                <li class="{% if etapa.feita %}feita{% elif etapa.atual %}atual{% endif %}"{% if etapa.atual %} aria-current="step"{% endif %}>{{ etapa.nome }}</li>
+                {% endfor %}
+            </ol>
+            {% else %}
+            <p class="text-soft">Este pedido foi cancelado em {{ pedido.atualizado_em|date:"d/m/Y \à\s H:i" }}.</p>
+            {% endif %}
+
+            {% if pedido.pode_cancelar %}
+            <form method="post" action="{% url 'pedido_cancelar' pedido.pk %}" class="mt-6 border-t border-line pt-5" onsubmit="return confirm('Cancelar o pedido #{{ pedido.pk }}?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-ghost w-full">Cancelar pedido</button>
+                <p class="mt-2 text-center text-xs text-soft">Dá para cancelar até a roupa ser coletada.</p>
+            </form>
+            {% endif %}
+        </section>
+
+        <section class="painel-card">
+            <h2>Detalhes</h2>
+            <dl class="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-[auto_1fr]">
+                <dt class="text-soft">Serviço</dt><dd>{{ pedido.get_servico_display }}</dd>
+                <dt class="text-soft">Coleta</dt><dd>{{ pedido.data_coleta|date:"l, d/m/Y" }} · {{ pedido.get_periodo_display }}</dd>
+                <dt class="text-soft">Endereço</dt><dd>{{ pedido.endereco }}{% if pedido.complemento %} · {{ pedido.complemento }}{% endif %} · {{ pedido.bairro }}</dd>
+                <dt class="text-soft">Peso estimado</dt><dd>{{ pedido.peso_estimado|floatformat:"-1" }} kg{% if pedido.kg_do_plano %} ({{ pedido.kg_do_plano|floatformat:"-1" }} kg do plano){% endif %}</dd>
+                {% if pedido.observacoes %}<dt class="text-soft">Observações</dt><dd class="whitespace-pre-line">{{ pedido.observacoes }}</dd>{% endif %}
+                <dt class="text-soft">Valor estimado</dt><dd class="text-base font-semibold">R$ {{ pedido.valor_estimado|floatformat:2 }}</dd>
+                <dt class="text-soft">Pedido feito em</dt><dd>{{ pedido.criado_em|date:"d/m/Y \à\s H:i" }}</dd>
+            </dl>
+        </section>
+    </div>
+</div>
+{% endblock %}
