@@ -42,12 +42,14 @@
     {% with rota=request.resolver_match.url_name %}
     <header class="sticky top-0 z-50 border-b border-line bg-paper">
         <nav class="mx-auto flex max-w-wrap items-center justify-between gap-5 px-5 py-3.5 md:px-7" aria-label="Principal">
-            <a href="{% url 'index' %}" class="logo"><span class="logo-mark" aria-hidden="true">🧺</span>LavanDelivery</a>
+            <a href="{% url 'index' %}" class="logo" aria-label="LavanDelivery, início"><span class="logo-mark" aria-hidden="true">🧺</span><span class="hidden sm:inline">LavanDelivery</span></a>
 
-            <div class="flex items-center gap-1.5">
+            <div class="flex items-center gap-0.5 sm:gap-1.5">
+                <a href="{% url 'index' %}" class="nav-link {% if rota == 'index' %}active{% endif %}">Início</a>
                 <a href="{% url 'planos' %}" class="nav-link {% if rota == 'planos' %}active{% endif %}">Planos</a>
                 {% if user.is_authenticated %}
-                <span class="hidden px-2 text-sm text-soft sm:inline">Olá, {{ user.first_name|default:user.username }}</span>
+                <a href="{% url 'pedidos' %}" class="nav-link {% if rota == 'pedidos' or rota == 'pedido_novo' or rota == 'pedido_detalhe' %}active{% endif %}">Pedidos</a>
+                <a href="{% url 'painel' %}" class="nav-link {% if rota == 'painel' or rota == 'meus_dados' or rota == 'republica' %}active{% endif %}" title="Minha conta"><span class="hidden sm:inline">Olá, {{ user.first_name|default:user.username }}</span><span class="sm:hidden">Conta</span></a>
                 <form method="post" action="{% url 'sair' %}">
                     {% csrf_token %}
                     <button type="submit" class="nav-link">Sair</button>
@@ -80,6 +82,7 @@
             <p>Projeto da disciplina de Programação Web</p>
         </div>
     </footer>
+
     <script src="{% static 'js/base.js' %}"></script>
     {% block scripts %}{% endblock %}
 </body>
