@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     'planos',
     'contas',
     'pedidos',
+    'republicas',
 ]
 
 MIDDLEWARE = [

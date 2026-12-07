@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if republica %}{{ republica.nome }}{% else %}Minha república{% endif %} · LavanDelivery{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-wrap px-5 pb-16 pt-11 md:px-7">
+{% if republica %}
+    <div class="mb-8">
+        <p class="eyebrow">MINHA REPÚBLICA</p>
+        <h1 class="font-serif text-3xl font-semibold leading-tight">{{ republica.nome }}</h1>
+        <p class="mt-1 text-soft">Pacote para {{ republica.pacote.pessoas }} pessoas · ~{{ republica.pacote.kg_semana }} kg por semana · {{ republica.pacote.coletas_semana }} coleta{{ republica.pacote.coletas_semana|pluralize }} por semana</p>
+    </div>
+
+    <div class="grid items-start gap-6 md:grid-cols-[1.2fr_1fr]">
+        <section class="painel-card">
+            <div class="mb-4 flex items-baseline justify-between">
+                <h2>Moradores</h2>
+                <span class="text-sm text-soft">{{ republica.total_membros }} de {{ republica.pacote.pessoas }}</span>
+            </div>
+            <ul class="divide-y divide-line">
+                {% for membro in membros %}
+                <li class="flex items-center justify-between py-2.5">
+                    <span>{{ membro.first_name|default:membro.username }}{% if membro == user %} <span class="text-soft">(você)</span>{% endif %}</span>
+                    {% if membro.pk == republica.responsavel_id %}<span class="status">Responsável</span>{% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+            {% if republica.vagas %}
+            <p class="mt-4 text-sm text-soft">Ainda {{ republica.vagas|pluralize:"cabe,cabem" }} {{ republica.vagas }} morador{{ republica.vagas|pluralize:"es" }} no pacote.</p>
+            {% else %}
+            <p class="mt-4 text-sm text-soft">Todas as vagas do pacote estão ocupadas.</p>
+            {% endif %}
+        </section>
+
+        <div class="grid gap-6">
+            <section class="painel-card">
+                <h2>Convide os moradores</h2>
+                <p class="text-sm text-soft">Quem entrar com este código passa a fazer parte da república.</p>
+                <p class="codigo my-3" id="codigo-convite">{{ republica.codigo }}</p>
+                <button type="button" class="btn btn-ghost w-full" data-copiar="{{ link_convite }}">Copiar link de convite</button>
+            </section>
+
+            <section class="painel-card">
+                <h2>Valores</h2>
+                <dl class="space-y-2 text-sm">
+                    <div class="flex justify-between"><dt class="text-soft">Por morador</dt><dd>R$ {{ republica.pacote.preco_morador|floatformat:2 }}</dd></div>
+                    <div class="flex justify-between border-t border-line pt-2 font-semibold"><dt>Total da casa hoje</dt><dd>R$ {{ republica.valor_da_casa|floatformat:2 }}</dd></div>
+                </dl>
+            </section>
+
+            <form method="post" action="{% url 'republica_sair' %}" onsubmit="return confirm('Sair da república {{ republica.nome|escapejs }}?');">
+                {% csrf_token %}
+                <button type="submit" class="text-sm text-soft underline hover:text-alerta">
+                    {% if republica.responsavel_id == user.pk and republica.total_membros == 1 %}Encerrar república{% else %}Sair da república{% endif %}
+                </button>
+            </form>
+        </div>
+    </div>
+{% else %}
+    <div class="mb-8 max-w-[56ch]">
+        <p class="eyebrow">PACOTE REPÚBLICA</p>
+        <h1 class="font-serif text-3xl font-semibold leading-tight">Organize a lavagem da casa</h1>
+        <p class="mt-2 text-soft">Uma pessoa cria a república e escolhe o pacote. Os outros moradores entram com o código de convite.</p>
+    </div>
+
+    <div class="grid gap-6 md:grid-cols-2">
+        <section class="painel-card">
+            <h2>Criar uma república</h2>
+            <p class="mb-5 text-sm text-soft">Você vira responsável e recebe o código para convidar a casa.</p>
+            <a href="{% url 'republica_nova' %}" class="btn btn-primary">Criar república</a>
+            <a href="{% url 'planos' %}?aba=republica" class="link ml-3 text-sm">Ver pacotes</a>
+        </section>
+
+        <section class="painel-card">
+            <h2>Já tenho um código</h2>
+            <form method="post" action="{% url 'republica_entrar' %}" novalidate>
+                {% csrf_token %}
+                {% include 'contas/_campos.html' with form=form_entrar %}
+                <button type="submit" class="btn btn-ghost">Entrar na república</button>
+            </form>
+        </section>
+    </div>
+{% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/republica.js' %}"></script>
+{% endblock %}
