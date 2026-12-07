@@ -61,6 +61,16 @@
     {% endwith %}
 
     <main class="flex-1">
+        {% if messages %}
+        <div class="avisos mx-auto max-w-wrap px-5 pt-5 md:px-7" aria-live="polite">
+            {% for mensagem in messages %}
+            <div class="aviso {% if mensagem.tags %}aviso-{{ mensagem.tags }}{% endif %}" role="status">
+                <span>{{ mensagem }}</span>
+                <button type="button" class="aviso-fechar" aria-label="Fechar aviso">&times;</button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
         {% block content %}{% endblock %}
     </main>
 
@@ -70,7 +80,7 @@
             <p>Projeto da disciplina de Programação Web</p>
         </div>
     </footer>
-
+    <script src="{% static 'js/base.js' %}"></script>
     {% block scripts %}{% endblock %}
 </body>
 </html>
