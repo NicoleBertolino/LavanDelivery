@@ -1,8 +1,11 @@
+from django.contrib import messages
 from django.contrib.auth import login
+from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 
-from .forms import CadastroForm
+from .forms import CadastroForm, DadosForm
+from .models import Perfil
 
 
 def _destino_seguro(request, destino):
@@ -25,6 +28,20 @@ def cadastrar(request):
     if request.method == "POST" and form.is_valid():
         usuario = form.save()
         login(request, usuario)
+        messages.success(request, f"Conta criada! Que bom ter você aqui, {usuario.first_name}.")
         return redirect(_destino_seguro(request, destino))
 
     return render(request, "contas/cadastrar.html", {"form": form, "next": destino})
+
+
+@login_required
+def meus_dados(request):
+    perfil = Perfil.de(request.user)
+    form = DadosForm(request.POST or None, instance=perfil, usuario=request.user)
+
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Seus dados foram atualizados.")
+        return redirect("meus_dados")
+
+    return render(request, "contas/meus_dados.html", {"form": form})

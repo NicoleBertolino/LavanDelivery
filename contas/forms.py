@@ -2,6 +2,8 @@ from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 
+from .models import Perfil
+
 User = get_user_model()
 
 
@@ -88,3 +90,44 @@ class CadastroForm(UserCreationForm):
         if commit:
             user.save()
         return user
+
+
+class DadosForm(forms.ModelForm):
+    """Edita o nome (no User) e os dados do Perfil numa tela só."""
+
+    first_name = forms.CharField(
+        label="Nome",
+        max_length=150,
+        widget=forms.TextInput(attrs={"class": "input", "autocomplete": "given-name"}),
+    )
+
+    field_order = ["first_name", "telefone", "endereco", "complemento", "bairro"]
+
+    class Meta:
+        model = Perfil
+        fields = ("telefone", "endereco", "complemento", "bairro")
+        widgets = {
+            "telefone": forms.TextInput(attrs={"class": "input", "placeholder": "(31) 99999-9999", "autocomplete": "tel", "inputmode": "tel"}),
+            "endereco": forms.TextInput(attrs={"class": "input", "placeholder": "Rua e número", "autocomplete": "street-address"}),
+            "complemento": forms.TextInput(attrs={"class": "input", "placeholder": "Casa, apto, nome da república…"}),
+            "bairro": forms.TextInput(attrs={"class": "input", "placeholder": "Ex.: Bauxita, Centro, Pilar"}),
+        }
+
+    def __init__(self, *args, usuario, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.usuario = usuario
+        self.fields["first_name"].initial = usuario.first_name
+
+    def clean_telefone(self):
+        telefone = self.cleaned_data["telefone"].strip()
+        digitos = "".join(c for c in telefone if c.isdigit())
+        if telefone and len(digitos) not in (10, 11):
+            raise forms.ValidationError("Informe o telefone com DDD, ex.: (31) 99999-9999.")
+        return telefone
+
+    def save(self, commit=True):
+        perfil = super().save(commit=commit)
+        self.usuario.first_name = self.cleaned_data["first_name"].strip()
+        if commit:
+            self.usuario.save(update_fields=["first_name"])
+        return perfil
